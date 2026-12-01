@@ -306,7 +306,22 @@
     pk.parentNode.insertBefore(sec, pk);
   }
 
+  function limitedOfferNote() {
+    var head = document.querySelector('.cv-offer-head');
+    if (!head) return;
+    var note = head.querySelector('.mbx-limited-offer');
+    var lang = currentLang();
+    if (!note) {
+      note = el('span', 'mbx-limited-offer');
+      note.style.cssText = 'display:inline-block;margin-top:8px;padding:5px 10px;border:1px solid rgba(201,163,58,.45);border-radius:999px;background:rgba(201,163,58,.08);color:#D8B35B;font-size:13px;font-weight:700;line-height:1.5';
+      head.appendChild(note);
+    }
+    note.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    note.textContent = lang === 'ar' ? 'العروض لفترة محدودة' : 'Limited-time offers';
+  }
+
   function enhance() {
+    limitedOfferNote();
     formatBlock();
     hideSamples();
     headerSignature();

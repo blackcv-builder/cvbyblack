@@ -317,10 +317,10 @@
       style.id = 'mbx-offer-shine-style';
       style.textContent = '@keyframes mbxOfferShine{0%,100%{background-position:130% 0}50%{background-position:-30% 0}}' +
         '.mbx-limited-offer{display:inline-block;margin-top:10px;padding:7px 14px;border:1px solid rgba(201,163,58,.5);border-radius:999px;background:rgba(201,163,58,.09);font-size:16px;font-weight:800;line-height:1.5;white-space:nowrap}' +
-        '.mbx-limited-offer,.mbx-limited-offer-large{color:#F5D98A;background-image:linear-gradient(100deg,#C9A33A 0%,#F5D98A 42%,#C9A33A 58%,#E7C86A 100%);background-size:220% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 5px rgba(201,163,58,.4));animation:mbxOfferShine 14s ease-in-out infinite}' +
+        '.mbx-limited-offer,.mbx-limited-offer-large{color:#F5D98A;background-image:linear-gradient(100deg,#C9A33A 0%,#F5D98A 42%,#C9A33A 58%,#E7C86A 100%);background-size:220% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 5px rgba(201,163,58,.4));animation:mbxBrandSheen 14s ease-in-out infinite}' +
         '.mbx-limited-offer-large{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;justify-content:center;align-items:center;margin:10px auto 22px;padding:12px 22px;border:1px solid rgba(201,163,58,.55);border-radius:999px;background-color:rgba(201,163,58,.11);font-size:clamp(18px,3vw,24px);font-weight:800;line-height:1.45;text-align:center;white-space:normal;box-shadow:0 0 18px rgba(201,163,58,.18),inset 0 0 14px rgba(201,163,58,.06)}' +
         '.cv-urgent{display:none!important}' +
-        '@media(prefers-reduced-motion:reduce){.mbx-limited-offer,.mbx-limited-offer-large{animation:none;background-position:50% 0}}';
+        '/* Offer text keeps the requested continuous motion, including reduced-motion mode. */';
       document.head.appendChild(style);
     }
     function setLabel(node) {

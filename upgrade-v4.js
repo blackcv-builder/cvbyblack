@@ -151,6 +151,159 @@
           var s = document.createElement('span'); s.className = 'mbx-w'; s.textContent = w; s.setAttribute('data-c', w);
           s.style.setProperty('--f', (base + i * 0.35) + 's'); s.style.setProperty('--b', (base + 0.9 + i * 0.35) + 's');
           n.appendChild(s); if (i < words.length - 1) n.appendChild(document.createTextNode(' '));
+   Adds the "Made By BLack" header signature, the live neon-gold Cairo clock,
+   and a few extra gold accents. Injects only its own nodes and re-applies
+   them after React re-renders (e.g. the AR/EN switch). No flow, copy, price
+   or order changes. */
+(function () {
+  'use strict';
+
+  var TZ = 'Africa/Cairo';
+  var LABELS = { ar: 'توقيت القاهرة', en: 'CAIRO LOCAL TIME' };
+  var TAG = 'AFRICA / CAIRO';
+  var timer = null;
+
+  function currentLang() {
+    var shell = document.querySelector('.cv-shell');
+    var l = shell && shell.getAttribute('data-lang');
+    if (!l) l = document.documentElement.getAttribute('lang');
+    return l === 'en' ? 'en' : 'ar';
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function timeString() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: TZ, hour: 'numeric', minute: '2-digit', hourCycle: 'h12'
+      }).formatToParts(new Date());
+      var o = {};
+      for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      if (o.hour && o.minute && o.dayPeriod) return o.hour + ':' + o.minute + ' ' + o.dayPeriod;
+    } catch (e) { /* fall through */ }
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: TZ, hour: 'numeric', minute: '2-digit', hourCycle: 'h12'
+    }).format(new Date());
+  }
+
+  function paint() {
+    var t = timeString();
+    var nodes = document.querySelectorAll('.mbx-clock-time');
+    for (var i = 0; i < nodes.length; i++) {
+      var hm = t.split(':');
+      if (nodes[i].getAttribute('data-t') !== t) {
+        nodes[i].setAttribute('data-t', t);
+        nodes[i].textContent = '';
+        nodes[i].appendChild(document.createTextNode(hm[0]));
+        var c = document.createElement('span'); c.className = 'mbx-colon'; c.textContent = ':';
+        nodes[i].appendChild(c);
+        nodes[i].appendChild(document.createTextNode(hm[1]));
+      }
+    }
+  }
+
+  function tick() {
+    paint();
+    timer = setTimeout(tick, 1000 - (Date.now() % 1000));
+  }
+
+  function startClock() {
+    if (timer === null && !document.hidden) tick();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      clearTimeout(timer);
+      timer = null;
+    } else {
+      startClock();
+    }
+  });
+
+  function headerSignature() {
+    var bar = document.querySelector('.cv-header-in');
+    if (!bar || bar.querySelector('.mbx-sig')) return;
+    var brand = bar.querySelector('.cv-brand');
+    var sig = el('span', 'mbx-sig');
+    sig.setAttribute('dir', 'ltr');
+    sig.setAttribute('aria-label', 'Made By BLack');
+    sig.appendChild(el('span', 'mbx-sig-pre', 'Made By'));
+    sig.appendChild(el('b', null, 'BLack'));
+    if (brand && brand.nextSibling) bar.insertBefore(sig, brand.nextSibling);
+    else if (brand) bar.appendChild(sig);
+    else bar.insertBefore(sig, bar.firstChild);
+  }
+
+  function clockBlock() {
+    var lang = currentLang();
+    var existing = document.querySelector('.mbx-clock');
+    if (existing) {
+      if (existing.getAttribute('data-lang') !== lang) {
+        existing.setAttribute('data-lang', lang);
+        var lab = existing.querySelector('.mbx-clock-label');
+        if (lab) lab.textContent = LABELS[lang];
+        existing.setAttribute('aria-label', lang === 'ar' ? 'توقيت القاهرة الحالي' : 'Current local time in Cairo');
+      }
+      return;
+    }
+    var wrap = el('div', 'mbx-clock-wrap');
+    var clock = el('div', 'mbx-clock');
+    clock.setAttribute('dir', 'ltr');
+    clock.setAttribute('data-lang', lang);
+    clock.setAttribute('role', 'group');
+    clock.setAttribute('aria-label', lang === 'ar' ? 'توقيت القاهرة الحالي' : 'Current local time in Cairo');
+    clock.appendChild(el('span', 'mbx-clock-dot'));
+    clock.appendChild(el('time', 'mbx-clock-time', timeString()));
+    var meta = el('span', 'mbx-clock-meta');
+    meta.appendChild(el('span', 'mbx-clock-label', LABELS[lang]));
+    meta.appendChild(el('span', 'mbx-clock-tag', TAG));
+    clock.appendChild(meta);
+    wrap.appendChild(clock);
+    var hdr = document.querySelector('.cv-header');
+    if (hdr) hdr.insertBefore(wrap, hdr.firstChild);
+  }
+
+  function accents() {
+    var hero = document.querySelector('.cv-hero');
+    if (!hero) return;
+    if (!hero.querySelector('.mbx-hero-glow')) {
+      hero.insertBefore(el('div', 'mbx-hero-glow'), hero.firstChild);
+    }
+    if (!hero.querySelector('.mbx-spark')) {
+      var spots = [
+        ['8%', '62%', '0.4s'],
+        ['26%', '88%', '1.9s'],
+        ['58%', '12%', '3.1s'],
+        ['84%', '72%', '2.4s'],
+        ['44%', '96%', '0.9s']
+      ];
+      for (var i = 0; i < spots.length; i++) {
+        var s = el('i', 'cv-spark cv-spark-s mbx-spark');
+        s.setAttribute('aria-hidden', 'true');
+        s.style.top = spots[i][0];
+        s.style.insetInlineStart = spots[i][1];
+        s.style.setProperty('--d', spots[i][2]);
+        hero.appendChild(s);
+      }
+    }
+  }
+
+
+  function heroShimmer() {
+    function run() {
+      document.querySelectorAll('.cv-hero-title,.cv-hero-sub').forEach(function (n) {
+        if (n.querySelector('.mbx-w')) return;
+        var t = n.textContent; n.textContent = '';
+        var words = t.split(' '), base = n.classList.contains('cv-hero-title') ? 0 : 1.2;
+        words.forEach(function (w, i) {
+          var s = document.createElement('span'); s.className = 'mbx-w'; s.textContent = w; s.setAttribute('data-c', w);
+          s.style.setProperty('--f', (base + i * 0.35) + 's'); s.style.setProperty('--b', (base + 0.9 + i * 0.35) + 's');
+          n.appendChild(s); if (i < words.length - 1) n.appendChild(document.createTextNode(' '));
         });
       });
     }
